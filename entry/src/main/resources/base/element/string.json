@@ -1,0 +1,264 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "HAP Hub"
+    },
+    {
+      "name": "module_desc",
+      "value": "Browse and install apps from sydxky.cn"
+    },
+    {
+      "name": "account",
+      "value": "Sign in"
+    },
+    {
+      "name": "about",
+      "value": "About"
+    },
+    {
+      "name": "search_hint",
+      "value": "App, package or developer"
+    },
+    {
+      "name": "type_phone",
+      "value": "Phone"
+    },
+    {
+      "name": "type_tablet",
+      "value": "Tablet"
+    },
+    {
+      "name": "type_openharmony",
+      "value": "OpenHarmony"
+    },
+    {
+      "name": "type_all",
+      "value": "All"
+    },
+    {
+      "name": "sort_new",
+      "value": "Newest"
+    },
+    {
+      "name": "sort_updated",
+      "value": "Updated"
+    },
+    {
+      "name": "sort_downloads",
+      "value": "Popular"
+    },
+    {
+      "name": "sort_name",
+      "value": "Name"
+    },
+    {
+      "name": "result_count",
+      "value": "%d apps"
+    },
+    {
+      "name": "no_results",
+      "value": "No apps found"
+    },
+    {
+      "name": "error_list",
+      "value": "Could not load the list: %s"
+    },
+    {
+      "name": "error_page",
+      "value": "Could not load the page: %s"
+    },
+    {
+      "name": "retry",
+      "value": "Try again"
+    },
+    {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "close",
+      "value": "Close"
+    },
+    {
+      "name": "open",
+      "value": "Open"
+    },
+    {
+      "name": "get",
+      "value": "Get"
+    },
+    {
+      "name": "get_version",
+      "value": "Get version %s"
+    },
+    {
+      "name": "reinstall",
+      "value": "Reinstall"
+    },
+    {
+      "name": "install",
+      "value": "Install"
+    },
+    {
+      "name": "install_anyway",
+      "value": "Install anyway"
+    },
+    {
+      "name": "uninstall",
+      "value": "Uninstall"
+    },
+    {
+      "name": "uninstall_confirm",
+      "value": "Uninstall %s and delete its data?"
+    },
+    {
+      "name": "view_on_site",
+      "value": "View on the site"
+    },
+    {
+      "name": "get_hint",
+      "value": "Opens the app's page on sydxky.cn. Sign in there if asked, then tap its download button."
+    },
+    {
+      "name": "no_package",
+      "value": "The site has no package for this app, only an outside link."
+    },
+    {
+      "name": "site_hint",
+      "value": "Tap the page's download button. HAP Hub checks the package before you install it."
+    },
+    {
+      "name": "site_hint_login",
+      "value": "You are signing in to sydxky.cn. HAP Hub does not see your password."
+    },
+    {
+      "name": "downloading",
+      "value": "Downloading, %d%%"
+    },
+    {
+      "name": "inspecting",
+      "value": "Checking the package…"
+    },
+    {
+      "name": "ready",
+      "value": "%1$s %2$s"
+    },
+    {
+      "name": "installing",
+      "value": "Installing %s…"
+    },
+    {
+      "name": "done",
+      "value": "%s is installed"
+    },
+    {
+      "name": "failed",
+      "value": "Not installed"
+    },
+    {
+      "name": "permissions",
+      "value": "Asks for: %s"
+    },
+    {
+      "name": "installed_version",
+      "value": "Installed: %s"
+    },
+    {
+      "name": "notice_missing_modules",
+      "value": "Likely to crash. It uses Huawei modules this system does not have: %s"
+    },
+    {
+      "name": "notice_harmony",
+      "value": "Built for HarmonyOS, so parts of it may not work here."
+    },
+    {
+      "name": "notice_other_package",
+      "value": "This is not the app you asked for (%s)."
+    },
+    {
+      "name": "notice_api",
+      "value": "Needs API %1$d; this device has API %2$d."
+    },
+    {
+      "name": "error_foreign",
+      "value": "%s is not an app for this device."
+    },
+    {
+      "name": "error_download",
+      "value": "The download failed: %s"
+    },
+    {
+      "name": "error_not_package",
+      "value": "The file is not a HAP or APP package."
+    },
+    {
+      "name": "error_wrong_device",
+      "value": "The package has nothing for this kind of device."
+    },
+    {
+      "name": "error_install",
+      "value": "The system refused the package: %s"
+    },
+    {
+      "name": "error_uninstall",
+      "value": "Could not uninstall: %s"
+    },
+    {
+      "name": "error_open",
+      "value": "The app could not be opened."
+    },
+    {
+      "name": "fact_version",
+      "value": "Version"
+    },
+    {
+      "name": "fact_installed",
+      "value": "Installed"
+    },
+    {
+      "name": "fact_size",
+      "value": "Size"
+    },
+    {
+      "name": "fact_updated",
+      "value": "Updated"
+    },
+    {
+      "name": "fact_downloads",
+      "value": "Downloads"
+    },
+    {
+      "name": "fact_category",
+      "value": "Category"
+    },
+    {
+      "name": "fact_api",
+      "value": "Minimum"
+    },
+    {
+      "name": "fact_package",
+      "value": "Package"
+    },
+    {
+      "name": "about_version",
+      "value": "HAP Hub %s"
+    },
+    {
+      "name": "about_text",
+      "value": "An unofficial client for the HAP Store at sydxky.cn, not made or endorsed by its operator. The apps come from that site and are not checked by HAP Hub or Oniro: install only what you trust.\n\nFree software under the GNU GPL, version 3."
+    },
+    {
+      "name": "sign_out",
+      "value": "Sign out of the site and clear its data"
+    },
+    {
+      "name": "signed_out",
+      "value": "Signed out"
+    },
+    {
+      "name": "error_unverified",
+      "value": "The package's signature could not be verified and the install was not approved."
+    }
+  ]
+}

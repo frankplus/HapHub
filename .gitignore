@@ -1,0 +1,9 @@
+node_modules/
+oh_modules/
+.hvigor/
+build/
+/local.properties
+/signatures/
+.vscode/
+.cache/
+.test/

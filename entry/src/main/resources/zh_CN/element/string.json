@@ -1,0 +1,264 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "HAP Hub"
+    },
+    {
+      "name": "module_desc",
+      "value": "浏览并安装 sydxky.cn 上的应用"
+    },
+    {
+      "name": "account",
+      "value": "登录"
+    },
+    {
+      "name": "about",
+      "value": "关于"
+    },
+    {
+      "name": "search_hint",
+      "value": "应用名称、包名或开发者"
+    },
+    {
+      "name": "type_phone",
+      "value": "手机"
+    },
+    {
+      "name": "type_tablet",
+      "value": "平板"
+    },
+    {
+      "name": "type_openharmony",
+      "value": "开源鸿蒙"
+    },
+    {
+      "name": "type_all",
+      "value": "全部"
+    },
+    {
+      "name": "sort_new",
+      "value": "最新发布"
+    },
+    {
+      "name": "sort_updated",
+      "value": "最近更新"
+    },
+    {
+      "name": "sort_downloads",
+      "value": "下载最多"
+    },
+    {
+      "name": "sort_name",
+      "value": "名称"
+    },
+    {
+      "name": "result_count",
+      "value": "%d 个应用"
+    },
+    {
+      "name": "no_results",
+      "value": "没有找到应用"
+    },
+    {
+      "name": "error_list",
+      "value": "无法加载列表：%s"
+    },
+    {
+      "name": "error_page",
+      "value": "无法加载页面：%s"
+    },
+    {
+      "name": "retry",
+      "value": "重试"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "close",
+      "value": "关闭"
+    },
+    {
+      "name": "open",
+      "value": "打开"
+    },
+    {
+      "name": "get",
+      "value": "获取"
+    },
+    {
+      "name": "get_version",
+      "value": "获取 %s 版本"
+    },
+    {
+      "name": "reinstall",
+      "value": "重新安装"
+    },
+    {
+      "name": "install",
+      "value": "安装"
+    },
+    {
+      "name": "install_anyway",
+      "value": "仍要安装"
+    },
+    {
+      "name": "uninstall",
+      "value": "卸载"
+    },
+    {
+      "name": "uninstall_confirm",
+      "value": "卸载 %s 并删除其数据？"
+    },
+    {
+      "name": "view_on_site",
+      "value": "在网站上查看"
+    },
+    {
+      "name": "get_hint",
+      "value": "将打开 sydxky.cn 上的应用页面。如有需要请先登录，然后点击下载按钮。"
+    },
+    {
+      "name": "no_package",
+      "value": "网站没有提供此应用的安装包，仅有外部链接。"
+    },
+    {
+      "name": "site_hint",
+      "value": "请点击页面上的下载按钮。安装前 HAP Hub 会检查安装包。"
+    },
+    {
+      "name": "site_hint_login",
+      "value": "您正在登录 sydxky.cn，HAP Hub 不会获取您的密码。"
+    },
+    {
+      "name": "downloading",
+      "value": "正在下载 %d%%"
+    },
+    {
+      "name": "inspecting",
+      "value": "正在检查安装包…"
+    },
+    {
+      "name": "ready",
+      "value": "%1$s %2$s"
+    },
+    {
+      "name": "installing",
+      "value": "正在安装 %s…"
+    },
+    {
+      "name": "done",
+      "value": "%s 已安装"
+    },
+    {
+      "name": "failed",
+      "value": "未安装"
+    },
+    {
+      "name": "permissions",
+      "value": "申请权限：%s"
+    },
+    {
+      "name": "installed_version",
+      "value": "已安装：%s"
+    },
+    {
+      "name": "notice_missing_modules",
+      "value": "可能会崩溃。它使用了本系统没有的华为模块：%s"
+    },
+    {
+      "name": "notice_harmony",
+      "value": "此应用为 HarmonyOS 构建，部分功能可能无法使用。"
+    },
+    {
+      "name": "notice_other_package",
+      "value": "这不是您要获取的应用（%s）。"
+    },
+    {
+      "name": "notice_api",
+      "value": "需要 API %1$d，本设备为 API %2$d。"
+    },
+    {
+      "name": "error_foreign",
+      "value": "%s 不是适用于本设备的应用。"
+    },
+    {
+      "name": "error_download",
+      "value": "下载失败：%s"
+    },
+    {
+      "name": "error_not_package",
+      "value": "该文件不是 HAP 或 APP 安装包。"
+    },
+    {
+      "name": "error_wrong_device",
+      "value": "安装包不支持此类设备。"
+    },
+    {
+      "name": "error_install",
+      "value": "系统拒绝了安装包：%s"
+    },
+    {
+      "name": "error_uninstall",
+      "value": "无法卸载：%s"
+    },
+    {
+      "name": "error_open",
+      "value": "无法打开此应用。"
+    },
+    {
+      "name": "fact_version",
+      "value": "版本"
+    },
+    {
+      "name": "fact_installed",
+      "value": "已安装"
+    },
+    {
+      "name": "fact_size",
+      "value": "大小"
+    },
+    {
+      "name": "fact_updated",
+      "value": "更新时间"
+    },
+    {
+      "name": "fact_downloads",
+      "value": "下载次数"
+    },
+    {
+      "name": "fact_category",
+      "value": "分类"
+    },
+    {
+      "name": "fact_api",
+      "value": "最低版本"
+    },
+    {
+      "name": "fact_package",
+      "value": "包名"
+    },
+    {
+      "name": "about_version",
+      "value": "HAP Hub %s"
+    },
+    {
+      "name": "about_text",
+      "value": "sydxky.cn HAP 资源站的非官方客户端，并非由该站制作或认可。应用均来自该网站，HAP Hub 和 Oniro 不对其进行审核，请仅安装您信任的应用。\n\n本软件为自由软件，遵循 GNU GPL 第 3 版。"
+    },
+    {
+      "name": "sign_out",
+      "value": "退出网站登录并清除数据"
+    },
+    {
+      "name": "signed_out",
+      "value": "已退出"
+    },
+    {
+      "name": "error_unverified",
+      "value": "无法验证安装包的签名，且安装未获批准。"
+    }
+  ]
+}
