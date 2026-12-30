@@ -1,8 +1,11 @@
 import { common } from '@kit.AbilityKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { AppIcon } from '../components/AppRow';
+import { imageCache } from '../data/ImageCache';
 import { InstallJob, job } from '../data/InstallJob';
-import { detailUrl, siteUrl } from '../data/SiteApi';
+import { nativeTranslator } from '../data/NativeTranslator';
+import { AppSettings, SettingsListener, subscribeSettings, unsubscribeSettings } from '../data/Settings';
+import { detailUrl, fetchCpuArchitecture, screenshotPreviewUrl } from '../data/SiteApi';
 import { SiteApp, SiteTarget } from '../model/SiteApp';
 
 @ComponentV2
@@ -10,14 +13,119 @@ export struct DetailPage {
   @Require @Param app: SiteApp;
   @Local job: InstallJob = job;
   @Local error: ResourceStr = '';
+  @Local displayName: string = '';
+  @Local displayDeveloper: string = '';
+  @Local displaySummary: string = '';
+  @Local displayCategory: string = '';
+  @Local cpuArch: string = '';
+  @Local screenshotUris: string[] = [];
   private stack: NavPathStack = new NavPathStack();
+  private translationToken: number = 0;
+  private active: boolean = false;
+  private settingsListener: SettingsListener = (_settings: AppSettings) => {
+    this.onSettingsChanged();
+  };
+
+  aboutToAppear(): void {
+    this.active = true;
+    nativeTranslator.reloadSettings();
+    subscribeSettings(this.settingsListener);
+    this.showOriginal();
+    void this.translateApp();
+    void this.loadCpuArch();
+    this.loadScreenshots();
+  }
+
+  private async loadCpuArch(): Promise<void> {
+    const arch: string = await fetchCpuArchitecture(this.app.id);
+    if (this.active) {
+      this.cpuArch = arch;
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.active = false;
+    unsubscribeSettings(this.settingsListener);
+  }
+
+  /** Show local copies at once; fetch missing previews in the background. */
+  private loadScreenshots(): void {
+    const paths: string[] = this.app.screenshots ?? [];
+    const urls: string[] = paths.map((path: string) => screenshotPreviewUrl(path));
+    this.screenshotUris = urls.map((url: string) => imageCache.cached(url));
+    for (let i = 0; i < urls.length; i++) {
+      if (urls[i] !== '' && this.screenshotUris[i] === '') {
+        void this.loadScreenshot(i, urls[i]);
+      }
+    }
+  }
+
+  private async loadScreenshot(index: number, url: string): Promise<void> {
+    const uri: string = await imageCache.load(url);
+    if (!this.active || uri === '') {
+      return;
+    }
+    const next: string[] = this.screenshotUris.slice();
+    next[index] = uri;
+    this.screenshotUris = next;
+  }
+
+  private onSettingsChanged(): void {
+    this.translationToken++;
+    this.showOriginal();
+    nativeTranslator.reloadSettings();
+    void this.translateApp();
+  }
+
+  private showOriginal(): void {
+    this.displayName = this.app.name ?? '';
+    this.displayDeveloper = this.app.developer ?? '';
+    this.displaySummary = this.app.display_description ?? this.app.description ?? '';
+    this.displayCategory = this.rawCategory();
+  }
+
+  private async translateApp(): Promise<void> {
+    if (!nativeTranslator.isAutoTranslateActive()) {
+      return;
+    }
+    const token: number = this.translationToken;
+    const name: string = this.app.name ?? '';
+    const developer: string = this.app.developer ?? '';
+    const summary: string = this.app.display_description ?? this.app.description ?? '';
+    const category: string = this.rawCategory();
+    let translations: Map<string, string>;
+    try {
+      translations = await nativeTranslator.translateMap([name, developer, summary, category]);
+    } catch {
+      return;
+    }
+    if (translations.size === 0 || token !== this.translationToken) {
+      return;
+    }
+    const translatedName: string | undefined = translations.get(name);
+    if (translatedName !== undefined) {
+      this.displayName = translatedName;
+    }
+    const translatedDeveloper: string | undefined = translations.get(developer);
+    if (translatedDeveloper !== undefined) {
+      this.displayDeveloper = translatedDeveloper;
+    }
+    const translatedSummary: string | undefined = translations.get(summary);
+    if (translatedSummary !== undefined) {
+      this.displaySummary = translatedSummary;
+    }
+    const translatedCategory: string | undefined = translations.get(category);
+    if (translatedCategory !== undefined) {
+      this.displayCategory = translatedCategory;
+    }
+  }
 
   private installedVersion(): string {
     return this.job.installed.get(this.app.package_name) ?? '';
   }
 
   private openSite(): void {
-    this.stack.pushPathByName('Site', new SiteTarget(detailUrl(this.app), this.app.name, this.app.package_name));
+    this.stack.pushPathByName('Site', new SiteTarget(detailUrl(this.app), this.displayName, this.app.package_name));
   }
 
   private async openApp(): Promise<void> {
@@ -31,7 +139,7 @@ export struct DetailPage {
 
   private confirmUninstall(): void {
     this.getUIContext().showAlertDialog({
-      message: $r('app.string.uninstall_confirm', this.app.name),
+      message: $r('app.string.uninstall_confirm', this.displayName),
       primaryButton: { value: $r('app.string.cancel'), action: () => {} },
       secondaryButton: {
         value: $r('app.string.uninstall'),
@@ -45,7 +153,7 @@ export struct DetailPage {
     });
   }
 
-  private category(): string {
+  private rawCategory(): string {
     return [this.app.category_names, this.app.content_category_name ?? this.app.content_category_custom]
       .filter((part: string | undefined | null) => !!part).join(' · ');
   }
@@ -116,8 +224,8 @@ export struct DetailPage {
           Row({ space: 16 }) {
             AppIcon({ path: this.app.icon, edge: 76 })
             Column({ space: 4 }) {
-              Text(this.app.name).fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.text'))
-              Text(this.app.developer ?? '').fontSize(14).fontColor($r('app.color.text_dim'))
+              Text(this.displayName).fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.text'))
+              Text(this.displayDeveloper).fontSize(14).fontColor($r('app.color.text_dim'))
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
@@ -139,22 +247,36 @@ export struct DetailPage {
           if ((this.app.screenshots ?? []).length > 0) {
             Scroll() {
               Row({ space: 10 }) {
-                ForEach(this.app.screenshots, (path: string) => {
-                  Image(siteUrl(path))
+                ForEach(this.app.screenshots, (path: string, index: number) => {
+                  if (this.screenshotUris[index]) {
+                    Image(this.screenshotUris[index])
+                      .height(320)
+                      .constraintSize({ minWidth: 120 })
+                      .objectFit(ImageFit.Contain)
+                      .borderRadius(12)
+                      .backgroundColor($r('app.color.field'))
+                  } else {
+                    Stack() {
+                      LoadingProgress()
+                        .width(28)
+                        .height(28)
+                        .color($r('app.color.text_dim'))
+                    }
+                    .width(142)
                     .height(320)
-                    .constraintSize({ minWidth: 120 })
-                    .objectFit(ImageFit.Contain)
                     .borderRadius(12)
                     .backgroundColor($r('app.color.field'))
+                  }
                 }, (path: string, index: number) => `${index}-${path}`)
               }
             }
             .scrollable(ScrollDirection.Horizontal)
-            .scrollBar(BarState.Off)
+            .scrollBar(deviceInfo.deviceType === '2in1' ? BarState.Auto : BarState.Off)
+            .enableScrollWithMouse(true)
             .width('100%')
           }
 
-          Text(this.app.display_description ?? this.app.description ?? '')
+          Text(this.displaySummary)
             .fontSize(15)
             .lineHeight(23)
             .fontColor($r('app.color.text'))
@@ -167,8 +289,31 @@ export struct DetailPage {
             this.fact($r('app.string.fact_updated'), (this.app.package_updated_at ?? this.app.updated_at ?? '')
               .substring(0, 10))
             this.fact($r('app.string.fact_downloads'), `${this.app.downloads}`)
-            this.fact($r('app.string.fact_category'), this.category())
+            if (this.displayCategory !== '') {
+              Row({ space: 16 }) {
+                Text($r('app.string.fact_category')).fontSize(14).fontColor($r('app.color.text_dim'))
+                Text(this.displayCategory)
+                  .fontSize(14)
+                  .fontColor($r('app.color.text'))
+                  .textAlign(TextAlign.End)
+                  .layoutWeight(1)
+              }
+              .width('100%')
+              .padding({ top: 8, bottom: 8 })
+            }
             this.fact($r('app.string.fact_api'), this.app.min_api_version ? `API ${this.app.min_api_version}` : '')
+            if (this.cpuArch !== '') {
+              Row({ space: 16 }) {
+                Text($r('app.string.fact_cpu')).fontSize(14).fontColor($r('app.color.text_dim'))
+                Text(this.cpuArch)
+                  .fontSize(14)
+                  .fontColor($r('app.color.text'))
+                  .textAlign(TextAlign.End)
+                  .layoutWeight(1)
+              }
+              .width('100%')
+              .padding({ top: 8, bottom: 8 })
+            }
             this.fact($r('app.string.fact_package'), this.app.package_name)
           }
           .padding({ left: 16, right: 16, top: 6, bottom: 6 })
@@ -181,7 +326,7 @@ export struct DetailPage {
       .height('100%')
       .edgeEffect(EdgeEffect.Spring)
     }
-    .title(this.app.name)
+    .title(this.displayName)
     .backgroundColor($r('app.color.background'))
     .onReady((context: NavDestinationContext) => {
       this.stack = context.pathStack;

@@ -1,9 +1,12 @@
 import { search, SearchQuery, SITE } from '../data/SiteApi';
 import { InstallJob, job } from '../data/InstallJob';
+import { cloneSiteApp, nativeTranslator } from '../data/NativeTranslator';
+import { AppSettings, SettingsListener, subscribeSettings, unsubscribeSettings } from '../data/Settings';
 import { SearchData, SiteApp, SiteTarget } from '../model/SiteApp';
 import { AppRow } from '../components/AppRow';
 import { AboutPage } from './AboutPage';
 import { DetailPage } from './DetailPage';
+import { SettingsPage } from './SettingsPage';
 import { SitePage } from './SitePage';
 
 class Choice {
@@ -45,13 +48,37 @@ struct Index {
   private page: number = 0;
   private hasMore: boolean = true;
   private serial: number = 0;
+  private sourceApps: SiteApp[] = [];
+  private translatedApps: Map<number, SiteApp> = new Map<number, SiteApp>();
+  private translationToken: number = 0;
+  private settingsListener: SettingsListener = (_settings: AppSettings) => {
+    this.onSettingsChanged();
+  };
 
   aboutToAppear(): void {
+    nativeTranslator.reloadSettings();
+    subscribeSettings(this.settingsListener);
     this.reload();
+  }
+
+  aboutToDisappear(): void {
+    unsubscribeSettings(this.settingsListener);
+  }
+
+  private onSettingsChanged(): void {
+    this.translationToken++;
+    this.translatedApps.clear();
+    this.apps = this.sourceApps.slice();
+    if (nativeTranslator.isAutoTranslateActive()) {
+      void this.translateApps(this.sourceApps);
+    }
   }
 
   private reload(): void {
     this.serial++;
+    this.translationToken++;
+    this.sourceApps = [];
+    this.translatedApps.clear();
     this.apps = [];
     this.total = 0;
     this.page = 0;
@@ -81,8 +108,13 @@ struct Index {
       this.total = data.pagination.total;
       this.job.lookUp(data.results.map((a: SiteApp) => a.package_name));
       // The list can shift between two pages; keep each app once.
-      const known: Set<number> = new Set(this.apps.map((a: SiteApp) => a.id));
-      this.apps = this.apps.concat(data.results.filter((a: SiteApp) => !known.has(a.id)));
+      const known: Set<number> = new Set(this.sourceApps.map((a: SiteApp) => a.id));
+      const added: SiteApp[] = data.results.filter((a: SiteApp) => !known.has(a.id));
+      this.sourceApps = this.sourceApps.concat(added);
+      this.apps = this.apps.concat(added);
+      if (added.length > 0) {
+        void this.translateApps(added);
+      }
     } catch (err) {
       if (serial === this.serial) {
         this.error = (err as Error).message;
@@ -91,6 +123,59 @@ struct Index {
       if (serial === this.serial) {
         this.loading = false;
       }
+    }
+  }
+
+  private rebuildApps(): void {
+    this.apps = this.sourceApps.map((app: SiteApp) => this.translatedApps.get(app.id) ?? app);
+  }
+
+  private async translateApps(apps: SiteApp[]): Promise<void> {
+    if (apps.length === 0 || !nativeTranslator.isAutoTranslateActive()) {
+      return;
+    }
+    const token: number = this.translationToken;
+    const serial: number = this.serial;
+    const texts: string[] = [];
+    for (let i = 0; i < apps.length; i++) {
+      if (apps[i].name) {
+        texts.push(apps[i].name);
+      }
+      if (apps[i].developer) {
+        texts.push(apps[i].developer ?? '');
+      }
+    }
+    let translations: Map<string, string>;
+    try {
+      translations = await nativeTranslator.translateMap(texts);
+    } catch {
+      return;
+    }
+    if (translations.size === 0 || token !== this.translationToken || serial !== this.serial) {
+      return;
+    }
+    let changed: boolean = false;
+    for (let i = 0; i < apps.length; i++) {
+      const app: SiteApp = apps[i];
+      const copy: SiteApp = cloneSiteApp(app);
+      const name: string | undefined = translations.get(app.name);
+      if (name !== undefined) {
+        copy.name = name;
+        changed = true;
+      }
+      if (app.developer) {
+        const developer: string | undefined = translations.get(app.developer);
+        if (developer !== undefined) {
+          copy.developer = developer;
+          changed = true;
+        }
+      }
+      if (name !== undefined || (app.developer !== undefined && translations.has(app.developer))) {
+        this.translatedApps.set(app.id, copy);
+      }
+    }
+    if (changed) {
+      this.rebuildApps();
     }
   }
 
@@ -104,6 +189,8 @@ struct Index {
       DetailPage({ app: param as SiteApp })
     } else if (name === 'Site') {
       SitePage({ target: param as SiteTarget })
+    } else if (name === 'Settings') {
+      SettingsPage()
     } else if (name === 'About') {
       AboutPage()
     }
@@ -134,11 +221,21 @@ struct Index {
           .layoutWeight(1)
         Button($r('app.string.account'), { buttonStyle: ButtonStyleMode.TEXTUAL })
           .id('account')
+          .fontSize(14)
           .fontColor($r('app.color.accent'))
+          .padding({ left: 8, right: 8 })
           .onClick(() => this.stack.pushPathByName('Site', new SiteTarget(`${SITE}/login.php`, SITE, '')))
+        Button($r('app.string.settings'), { buttonStyle: ButtonStyleMode.TEXTUAL })
+          .id('settings')
+          .fontSize(14)
+          .fontColor($r('app.color.accent'))
+          .padding({ left: 8, right: 8 })
+          .onClick(() => this.stack.pushPathByName('Settings', new Object()))
         Button($r('app.string.about'), { buttonStyle: ButtonStyleMode.TEXTUAL })
+          .fontSize(14)
           .id('about')
           .fontColor($r('app.color.accent'))
+          .padding({ left: 8, right: 8 })
           .onClick(() => this.stack.pushPathByName('About', new Object()))
       }
       .width('100%')
@@ -236,7 +333,10 @@ struct Index {
               ListItem() {
                 AppRow({ app: row.item, installedVersion: this.job.installed.get(row.item.package_name) ?? '' })
               }
-              .onClick(() => this.stack.pushPathByName('Detail', row.item))
+              .onClick(() => {
+                const original: SiteApp = this.sourceApps.find((a: SiteApp) => a.id === row.item.id) ?? row.item;
+                this.stack.pushPathByName('Detail', original);
+              })
             })
             .key((app: SiteApp) => `${app.id}`)
             .virtualScroll()

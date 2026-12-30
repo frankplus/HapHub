@@ -31,6 +31,9 @@ export enum InspectError {
   WRONG_DEVICE = 'wrong_device'
 }
 
+/** BMS ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED: the installer's code for this case. */
+export const DEVICE_TYPE_NOT_SUPPORTED_CODE: number = 8519725;
+
 interface ManifestApp {
   bundleName?: string;
   versionName?: string;
@@ -60,6 +63,13 @@ export function apiLevel(raw: number): number {
 export function runsOn(deviceTypes: string[], own: string): boolean {
   if (deviceTypes.indexOf(own) >= 0) {
     return true;
+  }
+  // The x86_64 image sets const.bms.supportAppTypes=2in1,phone,default,tablet,
+  // so BMS accepts phone, tablet and default packages on the 2in1 VM.
+  // Tablets also run phone apps.
+  if (own === '2in1' || own === 'tablet') {
+    return deviceTypes.some((type: string) =>
+      type === 'default' || type === 'phone' || type === 'tablet');
   }
   // OpenHarmony phones report either name depending on the build.
   return (own === 'default' || own === 'phone') &&

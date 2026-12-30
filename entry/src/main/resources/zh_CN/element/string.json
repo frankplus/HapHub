@@ -134,7 +134,7 @@
     },
     {
       "name": "downloading",
-      "value": "正在下载 %d%%"
+      "value": "正在下载 %d%"
     },
     {
       "name": "inspecting",
@@ -194,7 +194,7 @@
     },
     {
       "name": "error_wrong_device",
-      "value": "安装包不支持此类设备。"
+      "value": "安装包不支持此类设备。[%d]"
     },
     {
       "name": "error_install",
@@ -237,6 +237,10 @@
       "value": "最低版本"
     },
     {
+      "name": "fact_cpu",
+      "value": "CPU 架构"
+    },
+    {
       "name": "fact_package",
       "value": "包名"
     },
@@ -259,6 +263,106 @@
     {
       "name": "error_unverified",
       "value": "无法验证安装包的签名，且安装未获批准。"
+    },
+    {
+      "name": "settings",
+      "value": "设置"
+    },
+    {
+      "name": "translate_auto",
+      "value": "自动将网站页面翻译成英文"
+    },
+    {
+      "name": "translate_auto_desc",
+      "value": "开启后，在 HAP Hub 中打开的页面会在加载时自动翻译成英文。需要在下方配置翻译引擎。"
+    },
+    {
+      "name": "translate_engine",
+      "value": "翻译引擎"
+    },
+    {
+      "name": "provider_mymemory",
+      "value": "MyMemory（免费，无需 Key）"
+    },
+    {
+      "name": "provider_deepseek",
+      "value": "DeepSeek（推荐）"
+    },
+    {
+      "name": "provider_custom",
+      "value": "自定义 OpenAI 兼容接口"
+    },
+    {
+      "name": "provider_mymemory_hint",
+      "value": "免费但较慢，且每次请求有长度限制；适合不填 API Key 时试用。"
+    },
+    {
+      "name": "provider_custom_hint",
+      "value": "任何兼容 /chat/completions 的网关；请填写 Base URL、模型和 Key。"
+    },
+    {
+      "name": "translate_api_key",
+      "value": "翻译 API Key"
+    },
+    {
+      "name": "translate_key_hint",
+      "value": "粘贴翻译服务 API Key（仅保存在本设备）"
+    },
+    {
+      "name": "base_url",
+      "value": "Base URL"
+    },
+    {
+      "name": "translate_model",
+      "value": "模型"
+    },
+    {
+      "name": "translate_model_hint",
+      "value": "模型 ID 或 ep- 接入点 ID"
+    },
+    {
+      "name": "open_key_page",
+      "value": "打开网站登录并创建 Key →"
+    },
+    {
+      "name": "configured",
+      "value": "已配置"
+    },
+    {
+      "name": "not_configured",
+      "value": "未配置"
+    },
+    {
+      "name": "save_settings",
+      "value": "保存设置"
+    },
+    {
+      "name": "settings_saved",
+      "value": "已保存"
+    },
+    {
+      "name": "translate_page",
+      "value": "翻译成英文"
+    },
+    {
+      "name": "translating",
+      "value": "正在翻译…"
+    },
+    {
+      "name": "translate_failed",
+      "value": "翻译失败：%s"
+    },
+    {
+      "name": "translated_count",
+      "value": "已翻译 %d 处文本"
+    },
+    {
+      "name": "translate_none",
+      "value": "无需翻译"
+    },
+    {
+      "name": "setup_translation",
+      "value": "去设置"
     }
   ]
 }
