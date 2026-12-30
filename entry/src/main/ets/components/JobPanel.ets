@@ -29,10 +29,32 @@ export struct JobPanel {
     return this.job.report.permissions.map((p: string) => p.replace('ohos.permission.', '')).join(', ');
   }
 
+  private headlineText(): ResourceStr {
+    if (this.job.phase === Phase.DOWNLOADING) {
+      return $r('app.string.downloading', this.job.percent);
+    }
+    if (this.job.phase === Phase.INSPECTING) {
+      return $r('app.string.inspecting');
+    }
+    if (this.job.phase === Phase.READY) {
+      return $r('app.string.ready', this.job.report.bundleName, this.job.report.versionName);
+    }
+    if (this.job.phase === Phase.INSTALLING) {
+      return $r('app.string.installing', this.job.report.bundleName);
+    }
+    if (this.job.phase === Phase.DONE) {
+      return $r('app.string.done', this.job.report.bundleName);
+    }
+    if (this.job.phase === Phase.FAILED) {
+      return $r('app.string.failed');
+    }
+    return '';
+  }
+
   @Builder
-  headline(text: ResourceStr) {
+  headline() {
     Row({ space: 8 }) {
-      Text(text)
+      Text(this.headlineText())
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.text'))
@@ -50,15 +72,15 @@ export struct JobPanel {
   build() {
     Column({ space: 10 }) {
       if (this.job.phase === Phase.DOWNLOADING) {
-        this.headline($r('app.string.downloading', this.job.percent))
+        this.headline()
         Progress({ value: this.job.percent, total: 100 }).color($r('app.color.accent')).width('100%')
         Text(this.job.fileName).fontSize(12).fontColor($r('app.color.text_dim')).width('100%')
       } else if (this.job.phase === Phase.INSPECTING) {
-        this.headline($r('app.string.inspecting'))
+        this.headline()
         Progress({ value: 0, total: 100 }).color($r('app.color.accent')).width('100%')
           .style({ enableSmoothEffect: true })
       } else if (this.job.phase === Phase.READY) {
-        this.headline($r('app.string.ready', this.job.report.bundleName, this.job.report.versionName))
+        this.headline()
         Scroll() {
           Column({ space: 8 }) {
             ForEach(this.notices(), (notice: Resource) => {
@@ -87,10 +109,10 @@ export struct JobPanel {
             this.job.install();
           })
       } else if (this.job.phase === Phase.INSTALLING) {
-        this.headline($r('app.string.installing', this.job.report.bundleName))
+        this.headline()
         LoadingProgress().width(28).height(28).color($r('app.color.accent'))
       } else if (this.job.phase === Phase.DONE) {
-        this.headline($r('app.string.done', this.job.report.bundleName))
+        this.headline()
         if (this.openFailed) {
           Text($r('app.string.error_open')).fontSize(13).fontColor($r('app.color.error')).width('100%')
         }
@@ -108,7 +130,7 @@ export struct JobPanel {
             }
           })
       } else if (this.job.phase === Phase.FAILED) {
-        this.headline($r('app.string.failed'))
+        this.headline()
         Text(this.job.error).id('jobError').fontSize(13).fontColor($r('app.color.error')).width('100%')
       }
     }

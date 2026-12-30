@@ -6,7 +6,7 @@ import { isForeignFile } from '../../../main/ets/data/InstallJob';
 import {
   apiLevel, hmsLibrary, hmsModulesUsed, hmsNamesIn, inspect, InspectError, PackageReport, removeTree, runsOn
 } from '../../../main/ets/data/PackageInspector';
-import { parseSearch, SearchQuery, searchUrl, siteUrl } from '../../../main/ets/data/SiteApi';
+import { parseSearch, screenshotPreviewUrl, SearchQuery, searchUrl, siteUrl } from '../../../main/ets/data/SiteApi';
 
 const files: string = abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir;
 
@@ -52,6 +52,15 @@ export default function logicTest() {
       expect(siteUrl(undefined)).assertEqual('');
     })
 
+    it('screenshotsUseThePreviewEndpoint', 0, () => {
+      expect(screenshotPreviewUrl('https://www.sydxky.cn/cosfs/uploads/a/b.jpg'))
+        .assertEqual('https://www.sydxky.cn/image_thumbnail.php?src=%2Fcosfs%2Fuploads%2Fa%2Fb.jpg&kind=preview');
+      expect(screenshotPreviewUrl('/cosfs/uploads/a/b.png'))
+        .assertEqual('https://www.sydxky.cn/image_thumbnail.php?src=%2Fcosfs%2Fuploads%2Fa%2Fb.png&kind=preview');
+      expect(screenshotPreviewUrl('https://other.example/a.jpg')).assertEqual('https://other.example/a.jpg');
+      expect(screenshotPreviewUrl(undefined)).assertEqual('');
+    })
+
     it('parseSearchReportsSiteErrors', 0, () => {
       let message: string = '';
       try {
@@ -71,7 +80,17 @@ export default function logicTest() {
     it('phoneAndDefaultAreTheSameDevice', 0, () => {
       expect(runsOn(['phone'], 'default')).assertTrue();
       expect(runsOn(['wearable'], 'default')).assertFalse();
-      expect(runsOn(['phone'], 'tablet')).assertFalse();
+      expect(runsOn(['phone'], 'tablet')).assertTrue();
+      expect(runsOn(['wearable'], 'tablet')).assertFalse();
+    })
+
+    it('pcAcceptsPhoneTabletAndDefaultPackages', 0, () => {
+      expect(runsOn(['phone'], '2in1')).assertTrue();
+      expect(runsOn(['tablet'], '2in1')).assertTrue();
+      expect(runsOn(['default'], '2in1')).assertTrue();
+      expect(runsOn(['2in1'], '2in1')).assertTrue();
+      expect(runsOn(['wearable'], '2in1')).assertFalse();
+      expect(runsOn(['tv'], '2in1')).assertFalse();
     })
 
     it('hmsNamesStopAtTheEndOfTheName', 0, () => {

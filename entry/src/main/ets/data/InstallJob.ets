@@ -3,7 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { webview } from '@kit.ArkWeb';
 import { fileIo as fs } from '@kit.CoreFileKit';
-import { inspect, InspectError, PackageReport, removeTree } from './PackageInspector';
+import { DEVICE_TYPE_NOT_SUPPORTED_CODE, inspect, InspectError, PackageReport, removeTree } from './PackageInspector';
 
 const TAG: string = 'HapHub';
 const REPLACE_EXISTING: number = 1;
@@ -27,9 +27,20 @@ export function isForeignFile(name: string): boolean {
   return FOREIGN.some((ext: string) => lower.endsWith(ext));
 }
 
+interface InstallErrorData {
+  reasonCode?: number;
+  reasonMsg?: string;
+}
+
 function describe(err: Error): string {
   const code: number | undefined = (err as BusinessError).code;
-  return code && err.message.indexOf(`${code}`) < 0 ? `${err.message} (${code})` : err.message;
+  let text: string = code && err.message.indexOf(`${code}`) < 0 ? `${err.message} (${code})` : err.message;
+  // The bundle installer puts the service's detail (e.g. the ABI mismatch sentence) in data.reasonMsg.
+  const detail: string | undefined = (err as BusinessError<InstallErrorData>).data?.reasonMsg;
+  if (detail && detail !== '' && text.indexOf(detail) < 0) {
+    text += ` ${detail}`;
+  }
+  return text;
 }
 
 /** The one package being fetched and installed, from the site page to the end. */
@@ -117,7 +128,7 @@ export class InstallJob {
     });
     delegate.onDownloadUpdated((item: webview.WebDownloadItem) => {
       if (this.isCurrent(item)) {
-        this.percent = Math.max(0, item.getPercentComplete());
+        this.updateProgress(item);
       }
     });
     delegate.onDownloadFailed((item: webview.WebDownloadItem) => {
@@ -137,6 +148,18 @@ export class InstallJob {
     return this.phase === Phase.DOWNLOADING && this.item !== null && this.item.getGuid() === item.getGuid();
   }
 
+  private updateProgress(item: webview.WebDownloadItem): void {
+    const received: number = item.getReceivedBytes();
+    const total: number = item.getTotalBytes();
+    let percent: number = item.getPercentComplete();
+    // getPercentComplete() reports whole percent and stays at 0 for the first percent;
+    // the byte counts are finer and still work if the API has no percentage.
+    if (total > 0 && received >= 0) {
+      percent = Math.floor((received * 100) / total);
+    }
+    this.percent = Math.max(0, Math.min(100, percent));
+  }
+
   private async inspectDownload(): Promise<void> {
     const serial: number = this.serial;
     this.phase = Phase.INSPECTING;
@@ -153,7 +176,7 @@ export class InstallJob {
         return;
       }
       if (reason === InspectError.WRONG_DEVICE) {
-        this.fail($r('app.string.error_wrong_device'));
+        this.fail($r('app.string.error_wrong_device', DEVICE_TYPE_NOT_SUPPORTED_CODE));
       } else {
         this.fail($r('app.string.error_not_package'));
       }

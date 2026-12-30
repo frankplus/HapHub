@@ -134,7 +134,7 @@
     },
     {
       "name": "downloading",
-      "value": "Downloading, %d%%"
+      "value": "Downloading, %d%"
     },
     {
       "name": "inspecting",
@@ -194,7 +194,7 @@
     },
     {
       "name": "error_wrong_device",
-      "value": "The package has nothing for this kind of device."
+      "value": "The package has nothing for this kind of device. [%d]"
     },
     {
       "name": "error_install",
@@ -237,6 +237,10 @@
       "value": "Minimum"
     },
     {
+      "name": "fact_cpu",
+      "value": "CPU architecture"
+    },
+    {
       "name": "fact_package",
       "value": "Package"
     },
@@ -259,6 +263,106 @@
     {
       "name": "error_unverified",
       "value": "The package's signature could not be verified and the install was not approved."
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "translate_auto",
+      "value": "Auto-translate website pages to English"
+    },
+    {
+      "name": "translate_auto_desc",
+      "value": "When enabled, pages opened in HAP Hub are translated to English as they load. Requires a translation engine below."
+    },
+    {
+      "name": "translate_engine",
+      "value": "Translation Engine"
+    },
+    {
+      "name": "provider_mymemory",
+      "value": "MyMemory (Free, no key)"
+    },
+    {
+      "name": "provider_deepseek",
+      "value": "DeepSeek (Recommended)"
+    },
+    {
+      "name": "provider_custom",
+      "value": "Custom OpenAI-compatible"
+    },
+    {
+      "name": "provider_mymemory_hint",
+      "value": "Free but slower and limited in length per request; good for trying translation without an API key."
+    },
+    {
+      "name": "provider_custom_hint",
+      "value": "Any gateway compatible with /chat/completions; enter the Base URL, model, and Key."
+    },
+    {
+      "name": "translate_api_key",
+      "value": "Translation API Key"
+    },
+    {
+      "name": "translate_key_hint",
+      "value": "Paste translation service API Key (stored only on this device)"
+    },
+    {
+      "name": "base_url",
+      "value": "Base URL"
+    },
+    {
+      "name": "translate_model",
+      "value": "Model"
+    },
+    {
+      "name": "translate_model_hint",
+      "value": "Model ID or ep- endpoint ID"
+    },
+    {
+      "name": "open_key_page",
+      "value": "Open the website to sign in and create a Key →"
+    },
+    {
+      "name": "configured",
+      "value": "Configured"
+    },
+    {
+      "name": "not_configured",
+      "value": "Not configured"
+    },
+    {
+      "name": "save_settings",
+      "value": "Save settings"
+    },
+    {
+      "name": "settings_saved",
+      "value": "Settings saved"
+    },
+    {
+      "name": "translate_page",
+      "value": "Translate to English"
+    },
+    {
+      "name": "translating",
+      "value": "Translating…"
+    },
+    {
+      "name": "translate_failed",
+      "value": "Translation failed: %s"
+    },
+    {
+      "name": "translated_count",
+      "value": "Translated %d texts"
+    },
+    {
+      "name": "translate_none",
+      "value": "Nothing to translate"
+    },
+    {
+      "name": "setup_translation",
+      "value": "Set up"
     }
   ]
 }
